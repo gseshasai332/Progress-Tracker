@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Progress Tracker – Contact</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .contact-layout { display: grid; grid-template-columns: 1fr 380px; gap: 28px; }
+    @media(max-width:768px){ .contact-layout { grid-template-columns: 1fr; } }
+
+    .contact-form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; }
+    .contact-form-card h2 { font-family: 'Lora', serif; font-size: 1.5rem; margin-bottom: 6px; }
+    .contact-form-card > p { font-size: 0.88rem; color: var(--muted); margin-bottom: 24px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media(max-width:500px){ .form-row { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 0; }
+    .char-count { font-size: 0.75rem; color: var(--muted); text-align: right; margin-top: -12px; margin-bottom: 16px; }
+
+    .success-msg {
+      display: none; background: #d8f3dc; border: 1px solid #95d5b2;
+      border-radius: 8px; padding: 16px 20px; font-size: 0.9rem; color: #1b4332;
+      margin-top: 16px; text-align: center;
+    }
+    .success-msg.show { display: block; }
+
+    .info-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 18px; }
+    .info-item { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .info-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+    .info-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .info-val   { font-size: 0.9rem; color: var(--text); margin-top: 2px; }
+
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q {
+      width: 100%; text-align: left; background: transparent; border: none;
+      padding: 14px 0; font-size: 0.9rem; font-weight: 600; color: var(--text);
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .faq-a { font-size: 0.86rem; color: var(--muted); line-height: 1.6; display: none; padding-bottom: 12px; }
+    .faq-a.open { display: block; }
+    .faq-arrow { transition: transform 0.2s; }
+    .faq-arrow.open { transform: rotate(180deg); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">📈 ProgressTracker</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="goals.html">Goals</a></li>
+      <li><a href="tasks.html">Tasks</a></li>
+      <li><a href="report.html">Report</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>Contact Us</h1>
+    <p>Have feedback, questions, or suggestions? We'd love to hear from you.</p>
+  </div>
+
+  <div class="container">
+    <div class="contact-layout">
+
+      <!-- Contact Form -->
+      <div class="contact-form-card">
+        <h2>Send a Message</h2>
+        <p>Fill in the form below and we'll get back to you within 24 hours.</p>
+
+        <div class="form-row">
+          <div>
+            <label>First Name *</label>
+            <input type="text" id="fname" placeholder="Your first name"/>
+          </div>
+          <div>
+            <label>Last Name *</label>
+            <input type="text" id="lname" placeholder="Your last name"/>
+          </div>
+        </div>
+
+        <label>Email Address *</label>
+        <input type="email" id="email" placeholder="your@email.com"/>
+
+        <label>Subject *</label>
+        <select id="subject">
+          <option value="">Select a topic…</option>
+          <option>General Feedback</option>
+          <option>Bug Report</option>
+          <option>Feature Suggestion</option>
+          <option>College Project Enquiry</option>
+          <option>Other</option>
+        </select>
+
+        <label>Message *</label>
+        <textarea id="message" placeholder="Write your message here…" maxlength="500" oninput="updateCount(this)"></textarea>
+        <div class="char-count"><span id="charCount">0</span> / 500 characters</div>
+
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:normal;">
+          <input type="checkbox" id="agree" style="width:auto;margin:0;"/>
+          I agree that this is a demo form for a college project.
+        </label>
+
+        <br/>
+        <button class="btn-green" style="width:100%;padding:13px;font-size:1rem;" onclick="submitForm()">
+          Send Message ✉️
+        </button>
+
+        <div class="success-msg" id="successMsg">
+          ✅ <strong>Message sent!</strong> Thank you for your feedback. We'll get back to you soon.
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <div>
+        <div class="info-card">
+          <div class="section-title">Contact Info</div>
+          <div class="info-item">
+            <div class="info-icon">👨‍💻</div>
+            <div>
+              <div class="info-label">Developer</div>
+              <div class="info-val"><strong>Sesha Sai</strong></div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">📍</div>
+            <div>
+              <div class="info-label">Address</div>
+              <div class="info-val">Marwadi University<br/>Rajkot–Morbi Highway<br/>Rajkot, Gujarat</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">📧</div>
+            <div>
+              <div class="info-label">Email</div>
+              <div class="info-val"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="25425640564d4456444c161617654248444c490b464a48">[email&#160;protected]</a></div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">🕐</div>
+            <div>
+              <div class="info-label">Response Time</div>
+              <div class="info-val">Mon–Fri: Within 24 hours<br/>Weekend: Within 48 hours</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="card">
+          <div class="section-title">Frequently Asked Questions</div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              Is this a real app? <span class="faq-arrow">▾</span>
+            </button>
+            <div class="faq-a">No, this is a static HTML college project. Data is not saved to a server — it resets on refresh.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              Can I use this project as reference? <span class="faq-arrow">▾</span>
+            </button>
+            <div class="faq-a">Yes! This project is for educational purposes. Feel free to learn from the code structure.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              What technologies are used? <span class="faq-arrow">▾</span>
+            </button>
+            <div class="faq-a">Only HTML5, CSS3, and vanilla JavaScript. No frameworks or libraries were used.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              Is it mobile-friendly? <span class="faq-arrow">▾</span>
+            </button>
+            <div class="faq-a">Yes! The layout uses CSS Grid and Flexbox with responsive breakpoints for mobile screens.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2024 Progress Tracker &nbsp;|&nbsp; Developed by Sesha Sai &nbsp;|&nbsp; Marwadi University</p>
+  </footer>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+    function updateCount(el){
+      document.getElementById('charCount').textContent = el.value.length;
+    }
+
+    function submitForm(){
+      const fname   = document.getElementById('fname').value.trim();
+      const lname   = document.getElementById('lname').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const subject = document.getElementById('subject').value;
+      const message = document.getElementById('message').value.trim();
+      const agree   = document.getElementById('agree').checked;
+
+      if(!fname||!lname){ alert('Please enter your full name.'); return; }
+      if(!email || !email.includes('@')){ alert('Please enter a valid email.'); return; }
+      if(!subject){ alert('Please select a subject.'); return; }
+      if(!message){ alert('Please write a message.'); return; }
+      if(!agree){ alert('Please tick the agreement checkbox.'); return; }
+
+      document.getElementById('successMsg').classList.add('show');
+      ['fname','lname','email','messa

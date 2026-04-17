@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Progress Tracker – Goals</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .goals-toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; align-items: center; }
+    .filter-btn {
+      padding: 7px 18px; border-radius: 20px; border: 1px solid var(--border);
+      background: transparent; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      color: var(--muted); transition: all 0.15s;
+    }
+    .filter-btn.active, .filter-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .add-btn { margin-left: auto; background: var(--accent); color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+
+    .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .goal-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; position: relative; transition: box-shadow 0.2s; }
+    .goal-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+    .goal-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .goal-card-title { font-weight: 700; font-size: 1rem; color: var(--text); }
+    .goal-card-category { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .goal-card-deadline { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+    .goal-card-deadline span { color: var(--warn); font-weight: 600; }
+    .goal-card-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .goal-card-actions button { flex: 1; padding: 7px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card); border-radius: 12px; padding: 32px;
+      width: 100%; max-width: 480px; position: relative;
+    }
+    .modal h2 { font-family: 'Lora', serif; font-size: 1.4rem; margin-bottom: 20px; }
+    .modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">📈 ProgressTracker</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="goals.html" class="active">Goals</a></li>
+      <li><a href="tasks.html">Tasks</a></li>
+      <li><a href="report.html">Report</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>My Goals</h1>
+    <p>Set, manage and track all your goals across categories.</p>
+  </div>
+
+  <div class="container">
+    <div class="goals-toolbar">
+      <button class="filter-btn active" onclick="filterGoals('all', this)">All</button>
+      <button class="filter-btn" onclick="filterGoals('education', this)">📚 Education</button>
+      <button class="filter-btn" onclick="filterGoals('health', this)">🏃 Health</button>
+      <button class="filter-btn" onclick="filterGoals('finance', this)">💰 Finance</button>
+      <button class="filter-btn" onclick="filterGoals('skill', this)">💡 Skill</button>
+      <button class="add-btn" onclick="document.getElementById('addModal').classList.add('open')">+ Add Goal</button>
+    </div>
+
+    <div class="goals-grid" id="goalsGrid">
+      <!-- Goals are rendered by JS -->
+    </div>
+  </div>
+
+  <!-- Add Goal Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('open')">✕</button>
+      <h2>Add New Goal</h2>
+      <label>Goal Title</label>
+      <input type="text" id="newTitle" placeholder="e.g. Read 20 books this year"/>
+      <label>Category</label>
+      <select id="newCat">
+        <option value="education">📚 Education</option>
+        <option value="health">🏃 Health</option>
+        <option value="finance">💰 Finance</option>
+        <option value="skill">💡 Skill</option>
+      </select>
+      <label>Deadline</label>
+      <input type="date" id="newDeadline"/>
+      <label>Target (number)</label>
+      <input type="number" id="newTarget" placeholder="e.g. 20"/>
+      <label>Unit</label>
+      <input type="text" id="newUnit" placeholder="e.g. books, km, lessons"/>
+      <button class="btn-green" style="width:100%;padding:12px;" onclick="addGoal()">Save Goal</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2024 Progress Tracker &nbsp;|&nbsp; Developed by Sesha Sai &nbsp;|&nbsp; Marwadi University</p>
+  </footer>
+
+  <script>
+    const catEmoji = { education:'📚', health:'🏃', finance:'💰', skill:'💡' };
+    const catLabel = { education:'Education', health:'Health', finance:'Finance', skill:'Skill' };
+    let goals = [];
+    let currentFilter = 'all';
+
+    function pct(g) { return Math.min(100, Math.round((g.progress/g.target)*100)); }
+    function statusBadge(s) {
+      if(s==='on-track') return '<span class="badge badge-green">On Track</span>';
+      if(s==='lagging')  return '<span class="badge badge-yellow">Lagging</span>';
+      return '<span class="badge badge-red">Behind</span>';
+    }
+    function fillClass(p) {
+      if(p>=75) return 'done';
+      if(p>=40) return '';
+      return p>=20 ? 'warn' : 'danger';
+    }
+
+    function render() {
+      const filtered = currentFilter==='all' ? goals : goals.filter(g=>g.cat===currentFilter);
+      const grid = document.getElementById('goalsGrid');
+      if(!filtered.length){ grid.innerHTML='<div style="text-align:center;padding:48px 20px;color:var(--muted);"><div style="font-size:3rem;margin-bottom:12px;">🎯</div><p style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:6px;">No goals yet!</p><p style="font-size:0.88rem;">Click <strong>+ Add Goal</strong> to set your first goal.</p></div>'; return; }
+      grid.innerHTML = filtered.map(g => {
+        const p = pct(g);
+        return `
+        <div class="goal-card" data-cat="${g.cat}">
+          <div class="goal-card-header">
+            <div>
+              <div class="goal-card-title">${catEmoji[g.cat]} ${g.title}</div>
+              <div class="goal-card-category">${catLabel[g.cat]}</div>
+            </div>
+            ${statusBadge(g.status)}
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>${g.progress} / ${g.target} ${g.unit}</span><span>${p}%</span></div>
+            <div class="progress-bar"><div class="progress-fill ${fillClass(p)}" style="width:${p}%"></div></div>
+          </div>
+          <div class="goal-card-deadline">Deadline: <span>${g.deadline}</span></div>
+          <div class="goal-card-actions">
+            <button class="btn-green" onclick="updateProgress(${g.id})">+ Log Progress</button>
+            <button class="btn-ghost" onclick="deleteGoal(${g.id})">🗑</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterGoals(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function updateProgress(id) {
+      const val = prompt('Enter new progress value:');
+      if(val===null) return;
+      const g = goals.find(g=>g.id===id);
+      if(g){ g.progress = Math.min(g.target, parseFloat(val)||g.progress); render(); }
+    }
+
+    function deleteGoal(id) {
+      if(confirm('Delete this goal?')){ goals = goals.filter(g=>g.id!==id); render(); }
+    }
+
+    function addGoal() {
+      const title    = document.getElementById('newTitle').value.trim();
+      const cat      = document.getElementById('newCat').value;
+      const deadline = document.getElementById('newDeadline').value;
+      const target   = parseFloat(document.getElementById('newTarget').value)||100;
+      const unit     = document.getElementById('newUnit').value.trim()||'units';
+      if(!title){ alert('Please enter a title.'); return; }
+      goals.push({ id: Date.now(), title, cat, target, progress:0, unit, deadline, status:'on-track' });
+      document.getElementById('addModal').classList.remove('open');
+      ['newTitle','newDeadline','newTarget','newUnit'].forEach(id=>document.getElementById(id).value='');
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

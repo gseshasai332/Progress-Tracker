@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Progress Tracker – Tasks</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .tasks-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+    @media(max-width:700px){ .tasks-layout { grid-template-columns: 1fr; } }
+
+    .add-task-form { display: flex; flex-direction: column; gap: 0; }
+    .add-task-form input, .add-task-form select { margin-bottom: 12px; }
+    .add-task-form button { width: 100%; }
+
+    .task-list { list-style: none; }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+      transition: opacity 0.2s;
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-item.done { opacity: 0.5; }
+    .task-item.done .task-name { text-decoration: line-through; }
+    .task-checkbox {
+      width: 20px; height: 20px; border: 2px solid var(--border);
+      border-radius: 5px; cursor: pointer; flex-shrink: 0; margin-top: 2px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; transition: background 0.2s, border-color 0.2s;
+      font-size: 0.8rem;
+    }
+    .task-item.done .task-checkbox { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .task-name { font-size: 0.93rem; font-weight: 500; }
+    .task-meta { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .task-priority { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; margin-left: auto; flex-shrink: 0; }
+    .priority-high   { color: var(--danger); }
+    .priority-medium { color: var(--warn); }
+    .priority-low    { color: var(--success); }
+
+    .task-del { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 2px 6px; border-radius: 4px; }
+    .task-del:hover { color: var(--danger); background: #fde8e8; }
+
+    .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+    .tab { padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border); background: transparent; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tasks-progress { margin-bottom: 20px; }
+    .tasks-progress p { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">📈 ProgressTracker</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="goals.html">Goals</a></li>
+      <li><a href="tasks.html" class="active">Tasks</a></li>
+      <li><a href="report.html">Report</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>Daily Tasks</h1>
+    <p>Manage your tasks. Check them off and build your streak!</p>
+  </div>
+
+  <div class="container">
+    <div class="tasks-layout">
+      <!-- Sidebar: Add Task -->
+      <div>
+        <div class="card">
+          <div class="section-title">Add New Task</div>
+          <div class="add-task-form">
+            <label>Task Name</label>
+            <input type="text" id="taskName" placeholder="e.g. Read 30 pages"/>
+            <label>Category</label>
+            <select id="taskCat">
+              <option value="📚 Study">📚 Study</option>
+              <option value="🏃 Health">🏃 Health</option>
+              <option value="💰 Finance">💰 Finance</option>
+              <option value="💡 Skill">💡 Skill</option>
+              <option value="📝 Personal">📝 Personal</option>
+            </select>
+            <label>Priority</label>
+            <select id="taskPriority">
+              <option value="high">🔴 High</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+            <label>Due Time</label>
+            <input type="text" id="taskTime" placeholder="e.g. 9:00 PM"/>
+            <button class="btn-green" onclick="addTask()">+ Add Task</button>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="section-title">Summary</div>
+          <div id="summary" style="font-size:0.88rem; color:var(--muted); line-height:2;"></div>
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" onclick="showTab('pending',this)">Pending</button>
+          <button class="tab" onclick="showTab('done',this)">Completed</button>
+          <button class="tab" onclick="showTab('all',this)">All</button>
+        </div>
+
+        <div class="tasks-progress">
+          <p id="progressText"></p>
+          <div class="progress-bar"><div class="progress-fill" id="taskProgressBar" style="width:0%"></div></div>
+        </div>
+
+        <ul class="task-list" id="taskList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2024 Progress Tracker &nbsp;|&nbsp; Developed by Sesha Sai &nbsp;|&nbsp; Marwadi University</p>
+  </footer>
+
+  <script>
+    let tasks = [];
+    let currentTab = 'pending';
+    let nextId = 1;
+
+    function render() {
+      const list = document.getElementById('taskList');
+      let filtered = tasks;
+      if(currentTab==='pending') filtered = tasks.filter(t=>!t.done);
+      if(currentTab==='done')    filtered = tasks.filter(t=> t.done);
+
+      if(!filtered.length){ list.innerHTML='<li style="padding:36px 0;text-align:center;"><div style="font-size:2.2rem;margin-bottom:10px;">✅</div><p style="font-weight:600;color:var(--text);margin-bottom:4px;">No tasks here!</p><p style="font-size:0.85rem;color:var(--muted);">Add a task using the form on the left.</p></li>'; }
+      else {
+        list.innerHTML = filtered.map(t=>`
+          <li class="task-item ${t.done?'done':''}" id="task-${t.id}">
+            <div class="task-checkbox" onclick="toggle(${t.id})">${t.done?'✓':''}</div>
+            <div style="flex:1">
+              <div class="task-name">${t.name}</div>
+              <div class="task-meta">${t.cat} &nbsp;·&nbsp; ⏰ ${t.time}</div>
+            </div>
+            <span class="task-priority priority-${t.priority}">${t.priority.toUpperCase()}</span>
+            <button class="task-del" onclick="deleteTask(${t.id})">🗑</button>
+          </li>`).join('');
+      }
+      updateSummary();
+    }
+
+    function toggle(id) {
+      const t = tasks.find(t=>t.id===id);
+      if(t) t.done = !t.done;
+      render();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t=>t.id!==id);
+      render();
+    }
+
+    function addTask() {
+      const name = document.getElementById('taskName').value.trim();
+      if(!name){ alert('Enter task name.'); return; }
+      tasks.push({
+        id: nextId++,
+        name,
+        cat:      document.getElementById('taskCat').value,
+        priority: document.getElementById('taskPriority').value,
+        time:     document.getElementById('taskTime').value || 'Any time',
+        done: false
+      });
+      document.getElementById('taskName').value = '';
+      render();
+    }
+
+    function showTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function updateSummary() {
+      const done  = tasks.filter(t=>t.done).length;
+      const total = tasks.length;
+      const pct   = total ? Math.round((done/total)*100) : 0;
+      document.getElementById('progressText').textContent = `${done} of ${total} tasks completed (${pct}%)`;
+      document.getElementById('taskProgressBar').style.width = pct + '%';
+      document.getElementById('summary').innerHTML =
+        `Total tasks: <strong>${total}</strong><br>
+         Completed: <strong style="color:var(--success)">${done}</strong><br>
+         Remaining: <strong style="color:var(--danger)">${total-done}</strong><br>
+         Completion: <strong>${pct}%</strong>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>

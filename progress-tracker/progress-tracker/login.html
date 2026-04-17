@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Progress Tracker – Login</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ── Page Shell ── */
+    body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .login-page {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: calc(100vh - 64px);
+    }
+    @media(max-width: 768px) {
+      .login-page { grid-template-columns: 1fr; }
+      .login-left  { display: none; }
+    }
+
+    /* ── Left Decorative Panel ── */
+    .login-left {
+      background: linear-gradient(145deg, #1b4332 0%, #2d6a4f 50%, #40916c 100%);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 60px 48px; position: relative; overflow: hidden;
+    }
+    .login-left::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .login-left-content { position: relative; z-index: 1; text-align: center; color: #fff; }
+    .login-left-logo { font-family: 'Lora', serif; font-size: 2.6rem; font-weight: 600; margin-bottom: 16px; letter-spacing: -0.02em; }
+    .login-left-tagline { font-size: 1rem; opacity: 0.8; line-height: 1.7; max-width: 320px; margin: 0 auto 40px; }
+
+    .feature-pills { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
+    .feature-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px; padding: 14px 18px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.88rem; color: #fff;
+      backdrop-filter: blur(4px);
+    }
+    .feature-pill-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+    /* ── Right Login Panel ── */
+    .login-right {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 48px 40px;
+    }
+
+    .login-box { width: 100%; max-width: 420px; }
+
+    /* ── Role Toggle ── */
+    .role-toggle {
+      display: flex; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 4px; margin-bottom: 32px; gap: 4px;
+    }
+    .role-btn {
+      flex: 1; padding: 10px; border: none; border-radius: 7px;
+      background: transparent; font-size: 0.9rem; font-weight: 600;
+      color: var(--muted); cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .role-btn.active {
+      background: var(--card); color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.09);
+    }
+
+    /* ── Login Card ── */
+    .login-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 36px 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+    .login-card-header { margin-bottom: 28px; }
+    .login-card-header h2 {
+      font-family: 'Lora', serif; font-size: 1.6rem;
+      color: var(--text); margin-bottom: 6px;
+    }
+    .login-card-header p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Admin badge pulse */
+    .admin-indicator {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff3cd; color: #856404;
+      border: 1px solid #ffd166; border-radius: 20px;
+      padding: 4px 12px; font-size: 0.75rem; font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .admin-indicator .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #e67e22;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+    .user-indicator {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #d8f3dc; color: #1b4332;
+      border: 1px solid #95d5b2; border-radius: 20px;
+      padding: 4px 12px; font-size: 0.75rem; font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .user-indicator .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    /* Password toggle */
+    .input-wrap { position: relative; }
+    .input-wrap input { margin-bottom: 0; padding-right: 44px; }
+    .eye-btn {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; font-size: 1rem;
+      color: var(--muted); padding: 4px; opacity: 0.7;
+    }
+    .eye-btn:hover { opacity: 1; }
+
+    .remember-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 16px 0 20px; font-size: 0.85rem;
+    }
+    .remember-row label {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: normal; margin: 0; cursor: pointer; color: var(--muted);
+    }
+    .remember-row input[type="checkbox"] { width: auto; margin: 0; }
+    .forgot-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .forgot-link:hover { text-decoration: underline; }
+
+    .login-btn {
+      width: 100%; padding: 13px; font-size: 1rem;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 8px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; position: relative; overflow: hidden;
+    }
+    .login-btn:hover { background: #1b4332; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(45,106,79,0.35); }
+    .login-btn:active { transform: translateY(0); }
+
+    .divider { text-align: center; margin: 20px 0; position: relative; }
+    .divider::before {
+      content: ''; position: absolute; top: 50%; left: 0; right: 0;
+      height: 1px; background: var(--border);
+    }
+    .divider span { background: var(--card); padding: 0 12px; color: var(--muted); font-size: 0.8rem; position: relative; }
+
+    .demo-creds { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; font-size: 0.82rem; color: var(--muted); }
+    .demo-creds strong { color: var(--text); }
+    .demo-creds .cred-row { display: flex; justify-content: space-between; margin-top: 6px; }
+    .demo-creds .copy-btn { background: none; border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; font-size: 0.75rem; cursor: pointer; color: var(--accent); }
+
+    /* ── Error / Loading ── */
+    .error-msg {
+      display: none; background: #fde8e8; border: 1px solid #f5c6cb;
+      border-radius: 8px; padding: 10px 14px; font-size: 0.85rem;
+      color: #c0392b; margin-bottom: 16px; text-align: center;
+    }
+    .error-msg.show { display: block; }
+    .shake { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%  { transform: translateX(-6px); }
+      75%  { transform: translateX(6px); }
+    }
+
+    /* ── Dashboard Panels (shown after login) ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── Admin Panel ── */
+    .admin-header {
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+      color: #fff; padding: 28px 40px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .admin-header h1 { font-family: 'Lora', serif; font-size: 1.7rem; }
+    .admin-header p  { opacity: 0.75; font-size: 0.9rem; margin-top: 4px; }
+
+    .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .admin-stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px 18px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .admin-stat-icon { font-size: 1.8rem; }
+    .admin-stat-num  { font-family: 'Lora', serif; font-size: 1.8rem; font-weight: 600; color: var(--text); }
+    .admin-stat-lbl  { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width:700px){ .admin-grid { grid-template-columns: 1fr; } }
+
+    .user-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .user-row:last-child { border-bottom: none; }
+    .user-avatar-sm {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; font-weight: 700; flex-shrink: 0;
+    }
+    .user-row-name { font-weight: 600; color: var(--text); }
+    .user-row-email { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .user-row-actions { margin-left: auto; display: flex; gap: 6px; }
+    .icon-btn {
+      background: none; border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 9px; cursor: pointer; font-size: 0.78rem; color: var(--muted);
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .icon-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ── User Panel ── */
+    .user-welcome {
+      background: linear-gradient(135deg, #d8f3dc 0%, #f5f3ee 60%);
+      padding: 32px 40px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .user-welcome h1 { font-family: 'Lora', serif; font-size: 1.8rem; color: var(--text); }
+    .user-welcome p  { color: var(--muted); margin-top: 4px; font-size: 0.9rem; }
+
+    .logout-btn {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 18px; border-radius: 8px;
+      font-weight: 600; cursor: pointer; font-size: 0.88rem;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .logout-btn:hover { border-color: var(--danger); color: var(--danger); background: #fde8e8; }
+
+    /* ── Transition ── */
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Profile Avatar ── */
+    .profile-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: 700; flex-shrink: 0;
+    }
+    .profile-avatar.admin-av { background: #1b4332; }
+
+    .nav-user-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 14px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+    }
+    .nav-user-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════ LOGIN SCREEN ════════════════ -->
+  <div id="loginScreen">
+    <nav class="navbar">
+      <div class="nav-brand">📈 ProgressTracker</div>
+      <span style="font-size:0.82rem;color:var(--muted);">Please sign in to continue</span>
+    </nav>
+
+    <div class="login-page">
+      <!-- Left Decorative -->
+      <div class="login-left">
+        <div class="login-left-content">
+          <div class="login-left-logo">📈 ProgressTracker</div>
+          <p class="login-left-tagline">Set meaningful goals, build daily habits, and visualize your personal growth journey.</p>
+          <div class="feature-pills">
+            <div class="feature-pill"><span class="feature-pill-icon">🎯</span> Track goals across 4 categories</div>
+            <div class="feature-pill"><span class="feature-pill-icon">📊</span> Visual reports &amp; habit heatmaps</div>
+            <div class="feature-pill"><span class="feature-pill-icon">✅</span> Daily task management</div>
+            <div class="feature-pill"><span class="feature-pill-icon">🔐</span> Admin &amp; User access levels</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Form -->
+      <div class="login-right">
+        <div class="login-box">
+          <h2 style="font-family:'Lora',serif;font-size:1.1rem;color:var(--muted);font-weight:400;margin-bottom:24px;text-align:center;">Welcome back 👋</h2>
+
+          <!-- Role Toggle -->
+          <div class="role-toggle">
+            <button class="role-btn active" id="btnUser" onclick="switchRole('user')">👤 User Login</button>
+            <button class="role-btn" id="btnAdmin" onclick="switchRole('admin')">🛡 Admin Login</button>
+          </div>
+
+          <!-- Login Card -->
+          <div class="login-card">
+            <div class="login-card-header">
+              <div id="roleIndicator" class="user-indicator"><span class="dot"></span> User Access</div>
+              <h2 id="loginTitle">Sign In</h2>
+              <p id="loginSubtitle">Access your personal dashboard and track your goals.</p>
+            </div>
+
+            <div class="error-msg" id="errorMsg">⚠️ Invalid credentials. Please try again.</div>
+
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="your@email.com" onkeydown="if(event.key==='Enter') doLogin()"/>
+
+            <label>Password</label>
+            <div class="input-wrap">
+              <input type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter') doLogin()"/>
+              <button class="eye-btn" onclick="togglePass()" title="Show/hide password">👁</button>
+            </div>
+
+            <div class="remember-row">
+              <label><input type="checkbox" id="rememberMe"/> Remember me</label>
+              <a href="#" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <button class="login-btn" onclick="doLogin()" id="loginBtn">Sign In →</button>
+
+            <div class="divider"><span>Demo Credentials</span></div>
+
+            <div class="demo-creds" id="userCreds">
+              <strong>👤 User Account</strong>
+              <div class="cred-row"><span>Email: <strong>user@progress.com</strong></span> <button class="copy-btn" onclick="fillCreds('user@progress.com','user123')">Fill</button></div>
+              <div class="cred-row"><span>Password: <strong>user123</strong></span></div>
+            </div>
+            <div class="demo-creds" id="adminCreds" style="display:none;">
+              <strong>🛡 Admin Account</strong>
+              <div class="cred-row"><span>Email: <strong>admin@progress.com</strong></span> <button class="copy-btn" onclick="fillCreds('admin@progress.com','admin123')">Fill</button></div>
+              <div class="cred-row"><span>Password: <strong>admin123</strong></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ ADMIN PANEL ════════════════ -->
+  <div id="adminPanel" class="panel">
+    <nav class="navbar">
+      <div class="nav-brand">📈 ProgressTracker</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="nav-user-chip"><span class="dot"></span> Admin: <strong id="adminNameChip">Admin</strong></div>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </nav>
+
+    <div class="admin-header fade-in">
+      <div>
+        <h1>🛡 Admin Dashboard</h1>
+        <p>Manage users, monitor activity, and oversee the platform.</p>
+      </div>
+      <div class="profile-avatar admin-av">A</div>
+    </div>
+
+    <div class="container">
+      <!-- Stats -->
+      <div class="admin-stats fade-in">
+        <div class="admin-stat">
+          <div class="admin-stat-icon">👥</div>
+          <div><div class="admin-stat-num">3</div><div class="admin-stat-lbl">Registered Users</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon">🎯</div>
+          <div><div class="admin-stat-num">12</div><div class="admin-stat-lbl">Total Goals</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon">✅</div>
+          <div><div class="admin-stat-num">47</div><div class="admin-stat-lbl">Tasks Completed</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon">📊</div>
+          <div><div class="admin-stat-num">76%</div><div class="admin-stat-lbl">Avg Completion</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon">🔥</div>
+          <div><div class="admin-stat-num">5</div><div class="admin-stat-lbl">Active Today</div></div>
+        </div>
+      </div>
+
+      <div class="admin-grid fade-in">
+        <!-- User Management -->
+        <div class="card">
+          <div class="section-title">👥 User Management</div>
+          <div id="userList">
+            <!-- Populated by JS -->
+          </div>
+          <button class="btn-green" style="width:100%;margin-top:16px;" onclick="addUser()">+ Add New User</button>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="card">
+          <div class="section-title">📋 Activity Log</div>
+          <ul class="activity-list" id="activityLog">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+
+        <!-- Platform Settings -->
+        <div class="card">
+          <div class="section-title">⚙️ Platform Settings</div>
+          <label>Site Name</label>
+          <input type="text" value="Progress Tracker" style="margin-bottom:12px;"/>
+          <label>Max Goals per User</label>
+          <input type="number" value="20" style="margin-bottom:12px;"/>
+          <label>Default Theme</label>
+          <select style="margin-bottom:12px;">
+            <option>Light (Default)</option>
+            <option>Dark</option>
+            <option>Auto</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:10px;font-weight:normal;cursor:pointer;margin-bottom:12px;">
+            <input type="checkbox" checked style="width:auto;margin:0;"/> Allow new registrations
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;font-weight:normal;cursor:pointer;margin-bottom:20px;">
+            <input type="checkbox" style="width:auto;margin:0;"/> Maintenance mode
+          </label>
+          <button class="btn-green" style="width:100%;" onclick="alert('Settings saved!')">Save Settings</button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="section-title">⚡ Quick Actions</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn-ghost" style="text-align:left;padding:12px 16px;" onclick="alert('Report exported!')">📥 Export All Reports</button>
+            <button class="btn-ghost" style="text-align:left;padding:12px 16px;" onclick="alert('Backup created!')">💾 Backup Data</button>
+            <button class="btn-ghost" style="text-align:left;padding:12px 16px;" onclick="window.location.href='dashboard.html'">📊 View Main Dashboard</button>
+            <button class="btn-ghost" style="text-align:left;padding:12px 16px;" onclick="window.location.href='report.html'">📈 View Full Report</button>
+            <button class="btn-ghost" style="text-align:left;padding:12px 16px;" onclick="window.location.href='about.html'">ℹ️ About Project</button>
+            <button class="btn-red" style="text-align:left;padding:12px 16px;" onclick="if(confirm('Clear all user data?')) alert('Data cleared.')">🗑 Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="footer"><p>© 2024 Progress Tracker &nbsp;|&nbsp; Admin Panel &nbsp;|&nbsp; Marwadi University</p></footer>
+  </div>
+
+  <!-- ════════════════ USER PANEL ════════════════ -->
+  <div id="userPanel" class="panel">
+    <nav class="navbar">
+      <div class="nav-brand">📈 ProgressTracker</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="goals.html">Goals</a></li>
+        <li><a href="tasks.html">Tasks</a></li>
+        <li><a href="report.html">Report</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="nav-user-chip"><span class="dot"></span> <strong id="userNameChip">User</strong></div>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </nav>
+
+    <div class="user-welcome fade-in">
+      <div>
+        <h1 id="userWelcomeMsg">Welcome back! 👋</h1>
+        <p id="userWelcomeSub">Here's your personal progress summary for today.</p>
+      </div>
+      <div class="profile-avatar" id="userAvatarLetter">U</div>
+    </div>
+
+    <div class="container fade-in">
+      <!-- Quick Stats -->
+      <div class="admin-stats" style="margin-bottom:28px;">
+        <div class="admin-stat">
+          <div class="admin-stat-icon">🎯</div>
+          <div><div class="admin-stat-num">0</div><div class="admin-stat-lbl">Active Goals</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon">✅</div>
+          <div><div class="admin-stat-num">0</div><div class="admin-stat-lbl">Tasks Done Today</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon">🔥</div>
+          <div><div class="admin-stat-num">0</div><div class="admin-stat-lbl">Day Streak</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon">📊</div>
+          <div><div class="admin-stat-num">0%</div><div class="admin-stat-lbl">Weekly Rate</div></div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation -->
+      <div class="grid-3">
+        <a href="dashboard.html" style="text-decoration:none;">
+          <div class="card" style="text-align:center;padding:28px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.4rem;margin-bottom:10px;">📊</div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Dashboard</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Overview &amp; weekly chart</div>
+          </div>
+        </a>
+        <a href="goals.html" style="text-decoration:none;">
+          <div class="card" style="text-align:center;padding:28px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.4rem;margin-bottom:10px;">🎯</div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Goals</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Set &amp; track your goals</div>
+          </div>
+        </a>
+        <a href="tasks.html" style="text-decoration:none;">
+          <div class="card" style="text-align:center;padding:28px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.4rem;margin-bottom:10px;">✅</div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Tasks</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Manage daily tasks</div>
+          </div>
+        </a>
+        <a href="report.html" style="text-decoration:none;">
+          <div class="card" style="text-align:center;padding:28px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.4rem;margin-bottom:10px;">📈</div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Report</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Charts &amp; heatmaps</div>
+          </div>
+        </a>
+        <a href="about.html" style="text-decoration:none;">
+          <div class="card" style="text-align:center;padding:28px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.4rem;margin-bottom:10px;">ℹ️</div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">About</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Project info &amp; team</div>
+          </div>
+        </a>
+        <a href="contact.html" style="text-decoration:none;">
+          <div class="card" style="text-align:center;padding:28px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2.4rem;margin-bottom:10px;">📬</div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Contact</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Send feedback</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Profile Card -->
+      <div class="card mt-24">
+        <div class="section-title">👤 My Profile</div>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;flex-wrap:wrap;">
+          <div class="profile-avatar" id="userProfileAvatar" style="width:68px;height:68px;font-size:1.8rem;">U</div>
+          <div>
+            <div style="font-weight:700;font-size:1.1rem;" id="profileName">User</div>
+            <div style="color:var(--muted);font-size:0.88rem;margin-top:4px;" id="profileEmail">user@progress.com</div>
+            <div style="margin-top:8px;"><span class="badge badge-green">Active User</span></div>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-green" onclick="window.location.href='dashboard.html'">Go to Dashboard →</button>
+          <button class="btn-ghost" onclick="logout()">🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+    <footer class="footer"><p>© 2024 Progress Tracker &nbsp;|&nbsp; Developed by Sesha Sai &nbsp;|&nbsp; Marwadi University</p></footer>
+  </div>
+
+  <script>
+    /* ══════════════════════════════════════════
+       CREDENTIALS (demo — client-side only)
+    ═══════════════════════════════════════════ */
+    const ACCOUNTS = {
+      'admin@progress.com': { password: 'admin123', role: 'admin', name: 'Admin' },
+      'user@progress.com':  { password: 'user123',  role: 'user',  name: 'Sesha Sai' },
+      'demo@progress.com':  { password: 'demo123',  role: 'user',  name: 'Demo User' },
+    };
+
+    const SAMPLE_USERS = [
+      { name: 'Sesha Sai',  email: 'user@progress.com',  role: 'user',  status: 'Active' },
+      { name: 'Demo User',  email: 'demo@progress.com',  role: 'user',  status: 'Active' },
+      { name: 'Test User',  email: 'test@progress.com',  role: 'user',  status: 'Inactive' },
+    ];
+
+    const ACTIVITY = [
+      { icon: '✅', msg: 'Sesha Sai completed 3 tasks', time: '5 min ago' },
+      { icon: '🎯', msg: 'Demo User added a new goal', time: '12 min ago' },
+      { icon: '🔐', msg: 'Admin logged in', time: '18 min ago' },
+      { icon: '📊', msg: 'Report generated by Sesha Sai', time: '1 hr ago' },
+      { icon: '👤', msg: 'New user registered: Test User', time: '3 hr ago' },
+      { icon: '🔥', msg: 'Sesha Sai reached 5-day streak!', time: 'Yesterday' },
+    ];
+
+    /* ══════════════════════════════════════════
+       STATE
+    ═══════════════════════════════════════════ */
+    let currentRole = 'user';
+
+    /* ══════════════════════════════════════════
+       ROLE SWITCH
+    ═══════════════════════════════════════════ */
+    function switchRole(role) {
+      currentRole = role;
+      const isAdmin = role === 'admin';
+
+      document.getElementById('btnUser').classList.toggle('active', !isAdmin);
+      document.getElementById('btnAdmin').classList.toggle('active', isAdmin);
+
+      document.getElementById('roleIndicator').className = isAdmin ? 'admin-indicator' : 'user-indicator';
+      document.getElementById('roleIndicator').innerHTML = `<span class="dot"></span> ${isAdmin ? 'Admin Access' : 'User Access'}`;
+
+      document.getElementById('loginTitle').textContent   = isAdmin ? 'Admin Sign In' : 'Sign In';
+      document.getElementById('loginSubtitle').textContent = isAdmin
+        ? 'Access the admin dashboard to manage users and platform settings.'
+        : 'Access your personal dashboard and track your goals.';
+
+      document.getElementById('userCreds').style.display  = isAdmin ? 'none' : 'block';
+      document.getElementById('adminCreds').style.display = isAdmin ? 'block' : 'none';
+
+      // clear fields
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPass').value  = '';
+      document.getElementById('errorMsg').classList.remove('show');
+    }
+
+    /* ══════════════════════════════════════════
+       LOGIN
+    ═══════════════════════════════════════════ */
+    function doLogin() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass  = document.getElementById('loginPass').value;
+      const btn   = document.getElementById('loginBtn');
+      const errEl = document.getElementById('errorMsg');
+
+      errEl.classList.remove('show');
+
+      const acc = ACCOUNTS[email];
+      if (!acc || acc.password !== pass) {
+        errEl.classList.add('show');
+        document.getElementById('loginEmail').classList.add('shake');
+        document.getElementById('loginPass').classList.add('shake');
+        setTimeout(() => {
+          document.getElementById('loginEmail').classList.remove('shake');
+          document.getElementById('loginPass').classList.remove('shake');
+        }, 400);
+        return;
+      }
+
+      if (acc.role !== currentRole) {
+        errEl.textContent = `⚠️ This account is not an ${currentRole} account. Switch to ${acc.role} login.`;
+        errEl.classList.add('show');
+        return;
+      }
+
+      // Animate button
+      btn.textContent = 'Signing in…';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        document.getElementById('loginScreen').style.display = 'none';
+
+        if (acc.role === 'admin') {
+          showAdminPanel(acc.name);
+        } else {
+          showUserPanel(acc.name, email);
+        }
+
+        btn.textContent = 'Sign In →';
+        btn.disabled = false;
+      }, 700);
+    }
+
+    /* ══════════════════════════════════════════
+       PANELS
+    ═══════════════════════════════════════════ */
+    function showAdminPanel(name) {
+      document.getElementById('adminPanel').classList.add('active');
+      document.getElementById('adminNameChip').textContent = name;
+      renderUserList();
+      renderActivityLog();
+    }
+
+    function showUserPanel(name, email) {
+      document.getElementById('userPanel').classList.add('active');
+      const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('userNameChip').textContent  = name;
+      document.getElementById('userWelcomeMsg').textContent = `Welcome back, ${name.split(' ')[0]}! 👋`;
+      document.getElementById('userAvatarLetter').textContent = initials;
+      document.getElementById('userProfileAvatar').textContent = initials;
+      document.getElementById('profileName').textContent  = name;
+      document.getElementById('profileEmail').textContent = email;
+    }
+
+    function logout() {
+      document.getElementById('adminPanel').classList.remove('active');
+      document.getElementById('userPanel').classList.remove('active');
+      document.getElementById('loginScreen').style.display = 'block';
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPass').value  = '';
+      switchRole('user');
+    }
+
+    /* ══════════════════════════════════════════
+       ADMIN: USER LIST
+    ═══════════════════════════════════════════ */
+    let users = [...SAMPLE_USERS];
+
+    function renderUserList() {
+      const el = document.getElementById('userList');
+      if (!users.length) { el.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;text-align:center;padding:20px;">No users yet.</p>'; return; }
+      el.innerHTML = users.map((u, i) => `
+        <div class="user-row">
+          <div class="user-avatar-sm">${u.name[0]}</div>
+          <div>
+            <div class="user-row-name">${u.name}</div>
+            <div class="user-row-email">${u.email}</div>
+          </div>
+          <span class="badge ${u.status === 'Active' ? 'badge-green' : 'badge-gray'}" style="margin-left:8px;">${u.status}</span>
+          <div class="user-row-actions">
+            <button class="icon-btn" onclick="toggleUserStatus(${i})">⏸</button>
+            <button class="icon-btn del" onclick="removeUser(${i})">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleUserStatus(i) {
+      users[i].status = users[i].status === 'Active' ? 'Inactive' : 'Active';
+      renderUserList();
+    }
+
+    function removeUser(i) {
+      if (confirm(`Remove user "${users[i].name}"?`)) {
+        users.splice(i, 1);
+        renderUserList();
+      }
+    }
+
+    function addUser() {
+      const name  = prompt('New user full name:');
+      if (!name) return;
+      const email = prompt('New user email:');
+      if (!email) return;
+      users.push({ name, email, role: 'user', status: 'Active' });
+      renderUserList();
+    }
+
+    /* ══════════════════════════════════════════
+       ADMIN: ACTIVITY LOG
+    ═══════════════════════════════════════════ */
+    function renderActivityLog() {
+      const el = document.getElementById('activityLog');
+      el.innerHTML = ACTIVITY.map(a => `
+        <li>
+          <div class="activity-dot"></div>
+          <div>
+            <div>${a.icon} ${a.msg}</div>
+            <div class="activity-time">${a.time}</div>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    /* ══════════════════════════════════════════
+       HELPERS
+    ═══════════════════════════════════════════ */
+    function fillCreds(email, pass) {
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPass').value  = pass;
+    }
+
+    function togglePass() {
+      const inp = document.getElementById('loginPass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+</html>
